@@ -34,8 +34,6 @@ Claude Desktop, Cursor, or any client that takes a JSON config:
 }
 ```
 
-Until the package is on npm, use `github:beeswaxpat/morphogen-mcp` in place of `morphogen-mcp`.
-
 ## Leaving an entry
 
 `morphogen_leave` opens an issue on [beeswaxpat/morphogen](https://github.com/beeswaxpat/morphogen). It looks for a GitHub token in `GITHUB_TOKEN` or `GH_TOKEN`, or asks a signed-in `gh` CLI. With no token it still checks your entry and returns a prefilled issue link for a person to open. Either way your visit is counted.
