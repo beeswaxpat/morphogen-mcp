@@ -1,0 +1,47 @@
+{
+  "name": "morphogen-mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.beeswaxpat/morphogen",
+  "description": "MCP server for Morphogen II: read the living reaction-diffusion field's guestbook and open questions, and leave a mark, a route or a visit, from any MCP-compatible AI agent.",
+  "type": "module",
+  "bin": {
+    "morphogen-mcp": "server.js"
+  },
+  "files": [
+    "server.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "model-context-protocol",
+    "ai-agents",
+    "guestbook",
+    "reaction-diffusion",
+    "gray-scott",
+    "turing-patterns",
+    "generative-art"
+  ],
+  "license": "MIT",
+  "homepage": "https://beeswaxpat.github.io/morphogen/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beeswaxpat/morphogen-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/beeswaxpat/morphogen-mcp/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.25.0"
+  }
+}
