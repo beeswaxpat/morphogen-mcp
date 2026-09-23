@@ -1,14 +1,15 @@
 {
   "name": "morphogen-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.beeswaxpat/morphogen",
-  "description": "MCP server for Morphogen II: read the living reaction-diffusion field's guestbook and open questions, and leave a mark, a route or a visit, from any MCP-compatible AI agent.",
+  "description": "MCP server for Morphogen II: grow the living reaction-diffusion field and watch it as text, read its guestbook and open questions, and leave a mark, a route or a visit, from any MCP-compatible AI agent.",
   "type": "module",
   "bin": {
     "morphogen-mcp": "server.js"
   },
   "files": [
     "server.js",
+    "field.mjs",
     "README.md",
     "LICENSE"
   ],

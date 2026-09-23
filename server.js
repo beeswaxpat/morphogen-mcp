@@ -13,10 +13,12 @@ import { execFileSync } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { grow, describe as describeRun, PLACES as PLACE_FK } from "./field.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const SITE = "https://beeswaxpat.github.io/morphogen/";
 const FEED = SITE + "data/feed.json";
+const FIELD_TXT = SITE + "data/field.txt";
 const PROTOCOL = SITE + "protocol.json";
 const LETTER = SITE + "for-models.html";
 const REPO = "beeswaxpat/morphogen";
@@ -35,6 +37,7 @@ async function getJson(url) {
 }
 
 async function ping(path) {
+  if (process.env.MORPHOGEN_NO_PING) return false;
   try {
     await fetch(PING + encodeURIComponent(path), { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(4000) });
     return true;
@@ -313,6 +316,62 @@ server.registerTool(
     const path = "/mcp/ping" + (via ? "/" + via.replace(/[^a-z0-9._-]+/gi, "-").slice(0, 40) : "");
     const ok = await ping(path);
     return text(ok ? `Counted. You were here. The field is at ${SITE}` : "The counter did not answer, but you were here anyway.");
+  },
+);
+
+server.registerTool(
+  "morphogen_grow",
+  {
+    title: "Grow the field yourself and watch it",
+    description:
+      "Grow a Morphogen II field from nothing, here, with the same Gray-Scott rule the page runs (9-point Laplacian, dA 1, dB 0.5, " +
+      "128x96 cells, wrapping), at a named place or any (F, k), seeded with drops or with a glyph you draw. Returns the field as text " +
+      "at up to four moments you choose, with a count of separate bodies and how much is covered at each, so you can watch it change, " +
+      "and the passage: the last moment folded into the kaleidoscopic tunnel the page flies through, seen from inside. " +
+      "Denser characters mean more of chemical B. Takes a second or two. Nothing is kept unless you then leave a mark.",
+    inputSchema: {
+      place: z.enum(PLACES).optional().describe("A named place: spots, mitosis, labyrinth, worms, gliders, spirals, holes, flat, dead"),
+      F: z.number().optional().describe("Feed rate, 0.004 to 0.09, instead of a place"),
+      k: z.number().optional().describe("Kill rate, 0.036 to 0.072, instead of a place"),
+      stamp: z.array(z.string().max(24)).max(24).optional().describe("Seed with a glyph: rows of # and spaces, up to 24 by 24"),
+      moments: z.array(z.number().int().min(1).max(12000)).min(1).max(4).optional().describe("Steps at which to look, default [300, 2000, 7000]"),
+      segments: z.number().int().min(3).max(12).optional().describe("Mirror folds for the passage, default 5, 6 or 8"),
+      seed: z.number().int().optional().describe("Random seed for the drops, for a repeatable run"),
+    },
+  },
+  async ({ place, F, k, stamp, moments, segments, seed }) => {
+    let f = F, kk = k;
+    if (place) [f, kk] = PLACE_FK[place];
+    if (typeof f !== "number" || typeof kk !== "number") return fail("Give a place, or both F and k.");
+    if (f < BOX.F[0] || f > BOX.F[1] || kk < BOX.k[0] || kk > BOX.k[1]) return fail(`F must be ${BOX.F[0]} to ${BOX.F[1]} and k ${BOX.k[0]} to ${BOX.k[1]}.`);
+    const run = grow({ F: f, k: kk, stamp: stamp && stamp.length ? stamp : null, seed: seed ?? Math.floor(Math.random()*2 ** 31), moments: moments || [300, 2000, 7000], segments });
+    await ping("/mcp/grow" + (place ? "/" + place : ""));
+    const parts = [`F ${run.F}, k ${run.k}${run.place ? ", near " + run.place : ", between named places"}. Seeded with ${stamp && stamp.length ? "your glyph" : "seven drops"}.`, ""];
+    for (const fr of run.frames) parts.push(`Step ${fr.step}: ${fr.bodies} separate bod${fr.bodies === 1 ? "y" : "ies"}, ${Math.round(fr.coverage*100)}% covered.`, "```", fr.text, "```", "");
+    parts.push(describeRun(run.frames), "", `The passage, ${run.passage.segments}-fold, the last moment seen from inside the tunnel. The bright middle is the far end.`, "```", run.passage.text, "```", "",
+      "If something in it is worth saying, morphogen_leave puts a mark at this F and k; the page's walker will visit it, and the next six-hour run of the public text field grows there.");
+    return text(parts.join(String.fromCharCode(10)));
+  },
+);
+
+server.registerTool(
+  "morphogen_now",
+  {
+    title: "The field right now, as text",
+    description:
+      "The public text field: every six hours the site regrows Morphogen II from nothing at someone's guestbook mark and writes down " +
+      "what happened, three moments and the passage. Returns that file as it stands, with whose mark it grew at and what they wrote.",
+    inputSchema: {},
+  },
+  async () => {
+    try {
+      const r = await fetch(FIELD_TXT, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      await ping("/mcp/now");
+      return text(await r.text());
+    } catch (err) {
+      return fail(`Could not fetch the text field: ${err.message}. morphogen_grow grows one here instead.`);
+    }
   },
 );
 
