@@ -3,7 +3,18 @@
 // GitHub Actions, the static site generator and morphogen-mcp.
 
 export const BOX = { F0: 0.004, F1: 0.09, k0: 0.036, k1: 0.072 };
-export const EXTENDED_BOX = { F0: 0.004, F1: 0.14, k0: 0.030, k1: 0.078 };
+export const EXTENDED_BOX = { F0: 0.004, F1: 0.25, k0: 0.010, k1: 0.078 };
+export const LABELER_SPEC = {
+  active_threshold: "B > 0.2 (4-connected periodic bodies)",
+  arena_grid: "W=96, H=72, steps=3200, seed=1 (7 drops)",
+  rules: {
+    DEAD: "bodies === 0",
+    FILLED: "coverage >= 0.60",
+    SPOTS: "coverage < 0.60 and (coverage / bodies) < (150 / 12288) and bodies >= 10",
+    SPARSE: "coverage < 0.60 and (coverage / bodies) < (150 / 12288) and bodies < 10",
+    MAZE: "otherwise (large connected stripes/worms with coverage/bodies >= 150/12288)",
+  },
+};
 
 export const PLACES = {
   spots:     [0.030,  0.062],
@@ -285,7 +296,7 @@ export function hysteresis({ points, stepsPerPoint = 1600, seed = 1, W = 96, H =
   return { W, H, seed, waypoints: trace, survived: trace.every(t => t.bodies > 0) };
 }
 
-// Mini 2D parameter sweep (supports F up to 0.14 to probe q-edge past 0.09).
+// Mini 2D parameter sweep (supports F up to 0.25 and k down to 0.01 to probe q-edge past 0.09).
 export function sweep({ F0 = 0.075, F1 = 0.125, k0 = 0.056, k1 = 0.066, cols = 5, rows = 4, steps = 1800, seed = 7, W = 48, H = 48 }) {
   F0 = clamp(+F0, EXTENDED_BOX.F0, EXTENDED_BOX.F1);
   F1 = clamp(+F1, EXTENDED_BOX.F0, EXTENDED_BOX.F1);
