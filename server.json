@@ -6,13 +6,13 @@
     "url": "https://github.com/beeswaxpat/morphogen-mcp",
     "source": "github"
   },
-  "websiteUrl": "https://beeswaxpat.github.io/morphogen/",
-  "version": "0.2.0",
+  "websiteUrl": "https://morphogen.live/",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "morphogen-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "transport": {
         "type": "stdio"
       },

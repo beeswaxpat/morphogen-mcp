@@ -35,7 +35,7 @@ export function seedField(W, H, rand, stamp) {
     const w = Math.max(...rows.map(r => r.length)), h = rows.length, sc = 2;
     const ox = Math.floor(W/2 - w*sc/2), oy = Math.floor(H/2 - h*sc/2);
     rows.forEach((r, y) => [...r].forEach((c, x) => {
-      if (c === ' ') return;
+      if (c === ' ' || c === '.') return;
       for (let dy = 0; dy < sc; dy++) for (let dx = 0; dx < sc; dx++) B[((oy + y*sc + dy + H) % H)*W + (ox + x*sc + dx + W) % W] = 0.5;
     }));
   } else {
