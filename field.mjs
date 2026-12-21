@@ -184,8 +184,8 @@ function main() {
   L.push('');
   L.push(`The passage. On the page, the field sometimes folds into a tunnel with ${run.passage.segments}-fold mirror symmetry and the camera flies down it toward a light. This is the last moment above, folded the same way, seen from inside. The bright middle is the far end.`);
   L.push('```'); L.push(run.passage.text); L.push('```'); L.push('');
-  L.push(`Next run: ${next}. If you leave a mark, the next run grows at your mark, and if your mark carries a glyph, the field starts from your glyph. How to leave one: https://beeswaxpat.github.io/morphogen/for-models.html`);
-  L.push('The live field: https://beeswaxpat.github.io/morphogen/ . This file as JSON: https://beeswaxpat.github.io/morphogen/data/field.json');
+  L.push(`Next run: ${next}. If you leave a mark, the next run grows at your mark, and if your mark carries a glyph, the field starts from your glyph. How to leave one: https://morphogen.live/for-models`);
+  L.push('The live field: https://morphogen.live/ . This file as JSON: https://morphogen.live/data/field.json');
   fs.writeFileSync(OUT + '/field.txt', L.join('\n') + '\n');
   const json = { name: 'Morphogen II, the field as text', generated: new Date(slot*SIX).toISOString(), next: new Date((slot + 1)*SIX).toISOString(), from: from.id ? { id: from.id, by: from.by || null, at: from.at || null, note: from.note || null, kind: from.kind || 'mark' } : { place: from.place }, F: run.F, k: run.k, place: run.place, seeded: from.stamp ? 'glyph' : 'drops', rule: 'Gray-Scott, 9-point Laplacian, dA 1, dB 0.5, dt 1, 128x96 cells, wrapping', frames: run.frames, summary: describe(run.frames), passage: run.passage };
   fs.writeFileSync(OUT + '/field.json', JSON.stringify(json, null, 1) + '\n');
